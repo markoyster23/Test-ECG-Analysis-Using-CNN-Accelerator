@@ -1,68 +1,178 @@
-# ECG-ResViT — Runnable Pipeline
+# 🫀 ECG-ResViT — Hybrid CNN + Vision Transformer for ECG Classification
 
-A hybrid CNN + Vision Transformer for classifying ECG signals into
-Arrhythmia (ARR), Congestive Heart Failure (CHF), and Normal Sinus
-Rhythm (NSR). This has been verified to run end-to-end (data
-download → preprocessing → 5-fold CV → Keras Tuner search → final
-model) with no errors before being handed to you.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/TensorFlow-2.x-orange?logo=tensorflow" alt="TensorFlow">
+  <img src="https://img.shields.io/badge/Deep%20Learning-CNN%20%2B%20ViT-purple" alt="Deep Learning">
+  <img src="https://img.shields.io/badge/ECG-Arrhythmia%20Classification-red" alt="ECG">
+</p>
 
-## Files
+> 🧠 **ECG-ResViT** is a hybrid deep-learning pipeline that combines **Residual CNN blocks** with a **Vision Transformer (ViT)** to classify ECG signals into three cardiac categories:
+>
+> ❤️ **Arrhythmia (ARR)**  
+> 💔 **Congestive Heart Failure (CHF)**  
+> 💚 **Normal Sinus Rhythm (NSR)**
 
-| File | Purpose |
-|---|---|
-| `preprocessing.py` | Downloads `ECGData.mat` (PhysioNet MIT-BIH ARR/NSR + BIDMC CHF, via the MathWorks GitHub mirror), segments each 512s recording into windows, and balances the three classes. |
-| `model.py` | Defines `build_cnn_vit_model()` — the ECG-ResViT architecture (residual dilated CNN blocks → Vision Transformer w/ positional encoding & multi-head attention → dense classification head). |
-| `train.py` | Full pipeline: 5-fold stratified CV, Keras Tuner hyperparameter search, final model training + evaluation + save. |
-| `requirements.txt` | Python dependencies. |
+---
 
-## Setup in Antigravity IDE
+## 🌟 Project Overview
 
-1. Open this folder as a project.
-2. Create/activate a virtual environment, then:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. (Optional) If you have a GPU, install `tensorflow` with GPU support
-   instead of the CPU wheel for much faster training — the CV + tuner
-   run is compute-heavy (5 folds × up to 50 epochs, then a 10-trial
-   search).
+Electrocardiogram (ECG) signals contain important information about cardiac activity.
 
-## Running
+Traditional **Convolutional Neural Networks (CNNs)** are effective at learning local morphological features, but can have difficulty capturing long-range temporal relationships.
 
-```bash
-# Fast smoke test (~5-10 min on CPU) — confirms everything runs on your machine
-python train.py --quick
+ECG-ResViT addresses this limitation by combining the strengths of CNNs and Vision Transformers.
 
-# Full run — matches the scale of the original report
-# (5-fold CV @ up to 50 epochs/fold, 10-trial tuner search @ 40 epochs,
-# final model @ 40 epochs). Expect this to take a while on CPU;
-# a GPU is strongly recommended.
-python train.py
+### 🧠 Core Idea
+
+```text
+🫀 ECG Signal
+      ↓
+🧹 Preprocessing
+      ↓
+🧩 Residual CNN
+      ↓
+🌊 Dilated Convolutions
+      ↓
+📊 Global Average Pooling
+      ↓
+👁️ Vision Transformer
+      ↓
+📍 Positional Encoding
+      ↓
+🎯 Multi-Head Self-Attention
+      ↓
+🧠 Classification Head
+      ↓
+📊 ARR / CHF / NSR
 ```
+# 🏗️ Proposed Architecture
+```
+The proposed ECG-ResViT architecture consists of several major stages.
 
-Outputs land in `results/`:
-- `fold{1-5}_confusion_matrix.png`, `fold{1-5}_roc_curve.png`
-- `foldfinal_confusion_matrix.png`, `foldfinal_roc_curve.png`
-- `best_cnn_vit_model.keras` — the final trained model
-- `ecg_resvit_tuning/` — Keras Tuner trial logs
+                    🫀 RAW ECG SIGNAL
+                           │
+                           ▼
+                  🧹 PREPROCESSING
+                           │
+                  ┌────────┴────────┐
+                  │                 │
+             ✂️ Segmentation    📐 Channel Dimension
+                  │                 │
+                  └────────┬────────┘
+                           ▼
+                🧩 CNN FEATURE EXTRACTOR
+                           │
+                  ┌────────┴────────┐
+                  │                 │
+             🔁 Residual Blocks   🌊 Dilated
+                                  Convolutions
+                  │                 │
+                  └────────┬────────┘
+                           ▼
+                  📊 GLOBAL AVERAGE
+                       POOLING
+                           │
+                           ▼
+                 👁️ VISION TRANSFORMER
+                           │
+                  ┌────────┼────────┐
+                  │        │        │
+                  ▼        ▼        ▼
+               📍 Pos.   🎯 Multi-  🧠 Feed
+               Encoding   Head      Forward
+                          Attention  Network
+                  │        │        │
+                  └────────┼────────┘
+                           ▼
+                  🎯 CLASSIFICATION
+                         HEAD
+                           │
+                   Dense + GAP
+                           │
+                       Softmax
+                           │
+                           ▼
+              ┌────────────┼────────────┐
+              ▼            ▼            ▼
+          ❤️ ARR       💔 CHF        💚 NSR
+       Arrhythmia   Heart Failure   Normal Rhythm
+```
+# 📁 Project Structure
+```     
+ECG-ResViT/
+│
+├── 🧹 preprocessing.py
+│   └── Dataset download, preprocessing,
+│       segmentation and class balancing
+│
+├── 🧠 model.py
+│   └── ECG-ResViT CNN + Vision Transformer
+│       architecture
+│
+├── 🚂 train.py
+│   └── Training, cross-validation,
+│       hyperparameter tuning and evaluation
+│
+├── 📦 requirements.txt
+│   └── Python dependencies
+│
+└── 📊 results/
+    │
+    ├── fold1_confusion_matrix.png
+    ├── fold1_roc_curve.png
+    │
+    ├── fold2_confusion_matrix.png
+    ├── fold2_roc_curve.png
+    │
+    ├── fold3_confusion_matrix.png
+    ├── fold3_roc_curve.png
+    │
+    ├── fold4_confusion_matrix.png
+    ├── fold4_roc_curve.png
+    │
+    ├── fold5_confusion_matrix.png
+    ├── fold5_roc_curve.png
+    │
+    ├── foldfinal_confusion_matrix.png
+    ├── foldfinal_roc_curve.png
+    │
+    ├── training_summary.json
+    │
+    ├── best_cnn_vit_model.keras
+    │
+    └── ecg_resvit_tuning/
+        └── Keras Tuner trial logs
+```
+## 🗃️ Dataset
 
-## Notes on reconstruction
+The project uses ECG recordings representing three cardiac conditions:
 
-Your uploaded PDF contained the *results* of an existing run (training
-logs, metrics, confusion matrices) plus a few code cells (the metrics
-printing/plotting block, the final model build/train/evaluate calls),
-but not the original `build_cnn_vit_model()` function or the data
-loading/segmentation code. Those were reconstructed here from:
-- the architecture description in your abstract/report (residual
-  blocks, dilated convolutions, GAP, ViT with positional encoding +
-  multi-head self-attention, Dense+GAP+Softmax head), and
-- the dataset described in your report (MIT-BIH ARR, MIT-BIH NSR,
-  BIDMC CHF via the MATLAB wavelet-analysis example's GitHub-hosted
-  `ECGData.mat`).
+❤️ Arrhythmia — ARR
 
-Exact numbers (accuracy, loss, etc.) from a run of this reconstruction
-will differ somewhat from your original report, since the precise
-segmentation window size, exact model layer widths, and Keras Tuner
-search space weren't recoverable from the PDF. If you have your
-original `.ipynb`, sharing it would let me match the architecture and
-preprocessing exactly instead of reconstructing them.
+Arrhythmia represents abnormal cardiac rhythm patterns.
+
+💔 Congestive Heart Failure — CHF
+
+CHF represents ECG recordings associated with congestive heart failure.
+
+💚 Normal Sinus Rhythm — NSR
+
+NSR represents normal sinus rhythm ECG recordings.
+
+# 📚 Dataset Sources
+
+The datasets originate from publicly available PhysioNet databases.
+
+🫀 MIT-BIH Arrhythmia Database
+https://physionet.org/content/mitdb/1.0.0/
+
+💚 MIT-BIH Normal Sinus Rhythm Database
+https://physionet.org/content/nsrdb/1.0.0/
+
+💔 BIDMC Congestive Heart Failure Database
+https://physionet.org/content/chfdb/1.0.0/
+
+The combined preprocessing approach follows the MATLAB time-series classification example:
+
+https://in.mathworks.com/help/deeplearning/ug/classify-time-series-using-wavelet-analysis-and-deep-learning.html
