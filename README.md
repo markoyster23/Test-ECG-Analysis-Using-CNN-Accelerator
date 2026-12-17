@@ -30,7 +30,7 @@
 
 Electrocardiogram (ECG) signals contain important information about cardiac activity.
 
-<<<<<<< HEAD
+
 Traditional **Convolutional Neural Networks (CNNs)** are effective at learning local morphological features, but can have difficulty capturing long-range temporal relationships.
 =======
 ## Launching the GUIs
@@ -49,7 +49,7 @@ python gui_server.py
 ```
 
 ## Running Pipeline via CLI
->>>>>>> 9b33b2c (Update ECG DMAT with GUI, API and deployment support)
+
 
 ECG-ResViT addresses this limitation by combining the strengths of CNNs and Vision Transformers.
 
