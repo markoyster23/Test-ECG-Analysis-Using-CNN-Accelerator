@@ -13,13 +13,43 @@
 > 💔 **Congestive Heart Failure (CHF)**  
 > 💚 **Normal Sinus Rhythm (NSR)**
 
----
+
+
+| File | Purpose |
+|---|---|
+| `preprocessing.py` | Downloads ECGData.mat, segments recordings into windows, and balances the three classes. |
+| `model.py` | Defines the ECG-ResViT architecture using residual CNN blocks and Vision Transformer attention. |
+| `train.py` | Runs 5-fold stratified cross-validation, hyperparameter tuning, model training, and evaluation. |
+| `gui_app.py` | Standalone desktop GUI with ECG simulation, patient records, R-peak/BPM detection, AI classification, and training results. |
+| `gui_server.py` | Web-based dashboard using Flask and Server-Sent Events at `http://localhost:5000`. |
+| `requirements.txt` | Python dependencies. |
+
+
 
 ## 🌟 Project Overview
 
 Electrocardiogram (ECG) signals contain important information about cardiac activity.
 
+<<<<<<< HEAD
 Traditional **Convolutional Neural Networks (CNNs)** are effective at learning local morphological features, but can have difficulty capturing long-range temporal relationships.
+=======
+## Launching the GUIs
+
+### Option A: Standalone Native Desktop GUI
+Run the CustomTkinter medical workstation with real-time waveform streaming, R-peak/BPM analysis, and interactive patient explorer:
+```bash
+python gui_app.py
+```
+
+### Option B: Web Dashboard GUI
+Run the browser-based dashboard on port 5000:
+```bash
+python gui_server.py
+# Open http://localhost:5000 in your browser
+```
+
+## Running Pipeline via CLI
+>>>>>>> 9b33b2c (Update ECG DMAT with GUI, API and deployment support)
 
 ECG-ResViT addresses this limitation by combining the strengths of CNNs and Vision Transformers.
 

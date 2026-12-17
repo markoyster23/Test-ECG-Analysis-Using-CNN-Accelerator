@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ECG-ResViT Analyzer — A hybrid CNN + Vision Transformer dashboard for classifying ECG signals into Arrhythmia, CHF, and Normal Sinus Rhythm.">
+  <title>ECG-ResViT Analyzer</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app-container">
+
+  <!-- ========== HEADER ========== -->
+  <header class="header">
+    <div class="header-left">
+      <div class="heartbeat-icon">
+        <svg viewBox="0 0 24 24"><path d="M3.5 12h3.02l1.71-4.56L11.44 17l2.28-5h3.78l1.74 4.56L21.5 12H24M1 12h2.5"/><path d="M1 12C1 6.48 5.48 2 11 2h2c5.52 0 10 4.48 10 10s-4.48 10-10 10h-2C5.48 22 1 17.52 1 12z" fill="none" stroke="white" stroke-width="0"/></svg>
+      </div>
+      <div class="header-title">
+        <h1>ECG-ResViT Analyzer</h1>
+        <p>Hybrid CNN + Vision Transformer · ECG Classification</p>
+      </div>
+    </div>
+    <div class="status-badges">
+      <div class="badge" id="badgeGpu"><span class="dot"></span>GPU</div>
+      <div class="badge" id="badgeDataset"><span class="dot"></span>Dataset</div>
+      <div class="badge" id="badgeModel"><span class="dot"></span>Model</div>
+    </div>
+  </header>
+
+  <!-- ========== MAIN GRID ========== -->
+  <div class="main-grid">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+
+      <!-- Config Card -->
+      <div class="glass-card" id="configCard">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z"/></svg>
+          Configuration
+        </div>
+
+        <!-- Mode -->
+        <div class="form-group">
+          <label class="form-label">Training Mode</label>
+          <div class="mode-selector">
+            <button class="mode-btn active" data-mode="quick" id="modeQuick">Quick</button>
+            <button class="mode-btn" data-mode="full" id="modeFull">Full</button>
+            <button class="mode-btn" data-mode="custom" id="modeCustom">Custom</button>
+          </div>
+        </div>
+
+        <!-- Epochs -->
+        <div class="form-group">
+          <label class="form-label">Epochs <span class="value-display" id="epochsDisplay">2</span></label>
+          <input type="range" id="epochsSlider" min="1" max="100" value="2">
+        </div>
+
+        <!-- Batch Size -->
+        <div class="form-group">
+          <label class="form-label">Batch Size <span class="value-display" id="batchDisplay">16</span></label>
+          <input type="range" id="batchSlider" min="4" max="64" step="4" value="16">
+        </div>
+
+        <!-- Samples per Class -->
+        <div class="form-group">
+          <label class="form-label">Samples / Class <span class="value-display" id="samplesDisplay">60</span></label>
+          <input type="range" id="samplesSlider" min="20" max="500" step="10" value="60">
+        </div>
+
+        <!-- Load Dataset -->
+        <button class="btn btn-secondary" id="btnLoadDataset" style="margin-bottom: 10px;">
+          Load Dataset
+        </button>
+
+        <!-- Start / Cancel -->
+        <button class="btn btn-primary" id="btnStart">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Start Training
+        </button>
+        <button class="btn btn-danger hidden" id="btnCancel">
+          Cancel Training
+        </button>
+      </div>
+
+      <!-- Progress Card -->
+      <div class="glass-card hidden" id="progressCard">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          Training Progress
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-info">
+            <span class="progress-label" id="progressPhase">Preparing...</span>
+            <span class="progress-value" id="progressPct">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="phase-steps">
+          <div class="phase-step" id="phase1">
+            <span class="step-num">1</span>
+            <span class="step-label">5-Fold Cross-Validation</span>
+          </div>
+          <div class="phase-step" id="phase2">
+            <span class="step-num">2</span>
+            <span class="step-label">Hyperparameter Search</span>
+          </div>
+          <div class="phase-step" id="phase3">
+            <span class="step-num">3</span>
+            <span class="step-label">Final Model Training</span>
+          </div>
+        </div>
+
+        <!-- Log Console -->
+        <div class="log-console" id="logConsole" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- Architecture Card -->
+      <div class="glass-card">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h18V4H4c-1.1 0-2 .9-2 2v11H0v3h14v-3H4V6z"/><path d="M23 8h-6c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1zm-1 9h-4v-7h4v7z"/></svg>
+          Architecture
+        </div>
+        <div class="arch-pipeline">
+          <span class="arch-block input">ECG Signal</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-block cnn">Residual CNN</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-block cnn">Dilated Conv</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-block vit">Positional Enc</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-block vit">Multi-Head Attn</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-block head">GAP + Dense</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-block output">ARR / CHF / NSR</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== CONTENT ===== -->
+    <div class="content-area">
+
+      <!-- Live Metrics Cards -->
+      <div class="metrics-row" id="liveMetrics">
+        <div class="metric-card teal animate-in">
+          <div class="metric-label">Accuracy</div>
+          <div class="metric-value" id="metricAccuracy">—</div>
+          <div class="metric-unit">validation</div>
+        </div>
+        <div class="metric-card coral animate-in">
+          <div class="metric-label">Loss</div>
+          <div class="metric-value" id="metricLoss">—</div>
+          <div class="metric-unit">validation</div>
+        </div>
+        <div class="metric-card amber animate-in">
+          <div class="metric-label">Precision</div>
+          <div class="metric-value" id="metricPrecision">—</div>
+          <div class="metric-unit">weighted</div>
+        </div>
+        <div class="metric-card blue animate-in">
+          <div class="metric-label">Recall</div>
+          <div class="metric-value" id="metricRecall">—</div>
+          <div class="metric-unit">sensitivity</div>
+        </div>
+        <div class="metric-card purple animate-in">
+          <div class="metric-label">F1 Score</div>
+          <div class="metric-value" id="metricF1">—</div>
+          <div class="metric-unit">weighted</div>
+        </div>
+        <div class="metric-card teal animate-in">
+          <div class="metric-label">ROC AUC</div>
+          <div class="metric-value" id="metricAUC">—</div>
+          <div class="metric-unit">one-vs-rest</div>
+        </div>
+      </div>
+
+      <!-- Live Charts -->
+      <div class="glass-card" id="chartsCard">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg>
+          Training Curves
+        </div>
+        <div class="charts-grid">
+          <div class="chart-container">
+            <canvas id="lossChart"></canvas>
+          </div>
+          <div class="chart-container">
+            <canvas id="accuracyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Section (shown after training) -->
+      <div class="glass-card hidden" id="resultsCard">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          Results
+        </div>
+
+        <!-- Best HP -->
+        <h4 style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Best Hyperparameters</h4>
+        <div class="hp-grid" id="hpGrid"></div>
+
+        <!-- Fold Gallery -->
+        <div class="results-gallery" style="margin-top:24px;">
+          <h4 style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Fold Visualizations</h4>
+          <div class="fold-tabs" id="foldTabs"></div>
+          <div class="fold-images" id="foldImages"></div>
+        </div>
+      </div>
+
+      <!-- Prediction Panel -->
+      <div class="glass-card" id="predictCard">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l-5.5 9h11L12 2zm0 3.84L13.93 9h-3.87L12 5.84zM17.5 13c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5zm0 7c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5zM3 21.5h8v-8H3v8zm2-6h4v4H5v-4z"/></svg>
+          Prediction
+        </div>
+
+        <div class="predict-section">
+          <!-- Upload Side -->
+          <div>
+            <div class="upload-area" id="uploadArea">
+              <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+              <p>Drop ECG data here or click to upload</p>
+              <span>.mat file or JSON array</span>
+            </div>
+            <input type="file" id="fileInput" accept=".mat,.json">
+            <canvas class="ecg-preview-canvas hidden" id="ecgPreview"></canvas>
+            <div style="margin-top:12px;">
+              <label class="form-label">Or paste ECG signal as JSON array:</label>
+              <textarea id="ecgTextInput" placeholder='[0.12, -0.34, 0.56, ...]' rows="3"></textarea>
+              <button class="btn btn-secondary" id="btnPredict" style="margin-top:10px;">Run Prediction</button>
+            </div>
+          </div>
+
+          <!-- Result Side -->
+          <div class="prediction-result" id="predictionResult">
+            <div class="empty-state" id="predictionEmpty">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              <h3>No Prediction Yet</h3>
+              <p>Upload ECG data or paste a signal to classify</p>
+            </div>
+
+            <div class="hidden" id="predictionOutput">
+              <div class="confidence-gauge">
+                <svg viewBox="0 0 120 120">
+                  <circle class="gauge-bg" cx="60" cy="60" r="52"/>
+                  <circle class="gauge-fill" id="gaugeFill" cx="60" cy="60" r="52"
+                    stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+                </svg>
+                <div class="gauge-text">
+                  <span class="gauge-value" id="gaugeValue">0%</span>
+                  <span class="gauge-label">Confidence</span>
+                </div>
+              </div>
+              <div class="prediction-class" id="predictionClassName">—</div>
+              <div class="prediction-breakdown">
+                <div class="prediction-bar">
+                  <span class="bar-label">ARR</span>
+                  <div class="bar-track"><div class="bar-fill arr" id="barArr" style="width:0%"></div></div>
+                  <span class="bar-value" id="barArrVal">0%</span>
+                </div>
+                <div class="prediction-bar">
+                  <span class="bar-label">CHF</span>
+                  <div class="bar-track"><div class="bar-fill chf" id="barChf" style="width:0%"></div></div>
+                  <span class="bar-value" id="barChfVal">0%</span>
+                </div>
+                <div class="prediction-bar">
+                  <span class="bar-label">NSR</span>
+                  <div class="bar-track"><div class="bar-fill nsr" id="barNsr" style="width:0%"></div></div>
+                  <span class="bar-value" id="barNsrVal">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </div><!-- /main-grid -->
+</div><!-- /app-container -->
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Temporary tuning checkpoints
+results/ecg_resvit_tuning/**/checkpoint.weights.h5
+

@@ -6,3 +6,5 @@ scipy>=1.11
 numpy>=1.26
 matplotlib>=3.8
 seaborn>=0.13
+flask>=3.0
+customtkinter>=6.0.0

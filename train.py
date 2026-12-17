@@ -32,6 +32,7 @@ import tensorflow as tf
 from tensorflow.keras.optimizers import AdamW
 from tensorflow.keras.losses import CategoricalCrossentropy
 from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint, ReduceLROnPlateau
+# pyrefly: ignore [missing-import]
 from tensorflow.keras.utils import to_categorical
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.metrics import (
